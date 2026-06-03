@@ -1,0 +1,182 @@
+Football App — QA Assignment (5 headings)
+
+This report follows the five required headings in your assignment and is tailored to the current codebase in this workspace (notably the remote-first image loader at `lib/widgets/network_or_asset_image.dart` and hosted URL helpers in `lib/tournament.dart` and `lib/config.dart`).
+
+1. Identify Issues
+
+Based on user feedback (season cards not showing images), static analysis output, and inspection of the app, three specific quality issues are:
+
+- Performance: Image loading can be slow on web and mobile when relying on remote assets without optimized caching. The current `NetworkOrAssetImage` attempts precache but lacks a platform-specific caching strategy (e.g., disk cache on mobile).
+
+- Usability / Resilience: Season detail and tournament images sometimes fail to display when hosted assets are unreachable or when some call sites don’t pass the hosted URLs. This causes empty placeholders and degrades user experience (user reported season cards with missing images when tapped).
+
+- Maintainability / Code Quality: Static analyzer warnings (deprecations such as `withOpacity()` and suggestions like using super-parameters) and inconsistent asset paths create maintenance overhead and increase risk of regressions.
+
+2. Prioritize Improvements
+
+Priorities (with rationale):
+
+1) Fix Usability / Resilience (Highest priority)
+   - Rationale: Direct user-facing bug (images missing on season tap) harms core functionality. Fixing fallback logic and asset path wiring yields immediate benefit.
+
+2) Improve Performance (High priority)
+   - Rationale: Improve perceived speed and reduce bandwidth; caching and web-optimized assets address this.
+
+3) Improve Maintainability (Medium priority)
+   - Rationale: Addressing analyzer warnings and normalizing asset usage reduces long-term risk.
+
+3. Develop a Quality Assurance Plan
+
+Objective: Ensure images render reliably and quickly across platforms, and prevent regressions.
+
+Short-term actions (0–2 days):
+- Audit all image usages (`Image.asset`, `NetworkOrAssetImage`) and ensure correct hosted URL wiring (use `Tournament.hostedUrlForAsset()` where available).
+- Fix incorrect asset paths and update `pubspec.yaml` if necessary.
+- Add guards and clear placeholders when an image is missing.
+
+Verification:
+- Manual testing: Tap at least three season cards across tournaments to confirm images show (hosted or local) on both web and mobile emulators.
+- Acceptance: No missing season images during a 48-hour test window.
+
+Mid-term actions (2–7 days):
+- Add `cached_network_image` for Android/iOS for disk caching and improved memory handling.
+- Add web-optimized asset variants in `public/assets/web/` and update `Tournament` helpers to return web-appropriate URLs when kIsWeb is true.
+- Implement selective pre-caching on splash for critical assets.
+
+Verification:
+- Measure image load latency (cold vs warm) with Flutter DevTools. Target: 40% reduction in median image load time for warm loads.
+
+Long-term and CI (1–2 weeks):
+- Add unit tests for URL helpers (`lib/tournament.dart`).
+- Add widget tests for `NetworkOrAssetImage` (success and failure paths using a fake HttpClient or overridden ImageProvider).
+- Add a navigation integration test: home -> tournament hub -> season -> season detail.
+- Add a GitHub Actions workflow to run `flutter analyze` and `flutter test` on PRs.
+
+Compatibility & standards:
+- Ensure platform checks (kIsWeb) are used to return web-optimized assets.
+- Use HTTPS-hosted assets and versioned URL paths for scalability (e.g., /assets/v1/...).
+
+4. Testing Methodologies
+
+- Functional / Widget testing
+  - Tooling: `flutter_test`, `integration_test`.
+  - Purpose: verify UI flows and image display logic (navigation and fallback behavior).
+
+- Regression testing (CI)
+  - Tooling: GitHub Actions + `flutter test`.
+  - Purpose: prevent reintroducing asset-path or image-loading regressions.
+
+- Performance testing
+  - Tooling: Flutter DevTools, Android Profiler, Lighthouse (web).
+  - Purpose: measure load latency and memory footprint; validate caching improvements.
+
+- Compatibility testing
+  - Approach: run on Android emulator, iOS simulator, and Chrome for web; consider Firebase Test Lab for expanded device coverage.
+
+- Security checks
+  - Check: ensure all image URLs use HTTPS; review `pubspec.lock` for risky dependencies.
+
+Test design notes:
+- Mock network responses for widget tests using a fake HttpClient or inject a test image provider so tests are deterministic and fast.
+
+5. Evaluate Impact
+
+Expected outcomes:
+- Usability: Fixing the remote/local fallback and wiring correct URLs should eliminate the core user-facing bug where season images are missing on tap. This increases user satisfaction and reduces support incidents.
+- Performance: Adding caching and web-optimized assets reduces repeated load times and bandwidth usage, improving perceived app speed and scalability.
+- Maintainability: Addressing analyzer warnings and adding CI reduces future regressions and lowers the cost of future changes.
+
+Continuous improvement:
+- Deploy fixes, measure real metrics (image success rate, median load time, user incidents) and iterate. Use CI as the gate for quality and schedule periodic reviews of asset hosting health and test flakiness.
+
+Next actions I can take for you (select one):
+- Implement the minimal unit + widget tests for `NetworkOrAssetImage` and `Tournament` helpers and run them locally.
+- Add a GitHub Actions workflow to run `flutter analyze` + `flutter test` on PRs.
+- Generate a PDF of this report (I can add a CI step to render the MD → PDF, or give you local commands to convert on Windows).
+
+Which would you like me to do next? I will mark the task completed after your choice and proceed.
+Football App — QA & Test Plan
+
+This document contains an app-specific QA and testing plan tailored to the current codebase in this workspace. It assumes the app uses a remote-first image loader widget (`lib/widgets/network_or_asset_image.dart`) and hosted URL helpers in `lib/tournament.dart` and `lib/config.dart`.
+
+High-level goals
+- Verify images display reliably on mobile and web using remote-first + local fallback behavior.
+- Validate critical UI flows: home, tournament hub, season details, match fixtures, history, and splash.
+- Ensure analyzer/linter findings are resolved or triaged.
+- Add minimal automated tests (unit + widget) and a CI job skeleton to run analyze+tests.
+
+1) Acceptance criteria (contract)
+- Inputs: App code in this repo; assets in `assets/`; optional hosted assets served at AppConfig.firebaseHostingBaseUrl.
+- Outputs: Tests that pass, CI job that runs analyzer and tests, checklist of manual QA steps with expected results.
+- Error modes: missing hosted assets (app falls back to local asset), slow networks (placeholders show), analyzer warnings (report or fix), image decode failures (fallback asset shown).
+
+2) Key areas and test cases
+
+- Image loading (remote-first)
+  - Scenario A: Hosted assets available
+    - Step: Start app with network access and AppConfig.firebaseHostingBaseUrl pointing to hosted `public/assets/` (or use dev server).
+    - Expect: `NetworkOrAssetImage` displays remote images for tournament logos, champions, stadiums, and match balls. No broken placeholders after initial precache.
+  - Scenario B: Hosted assets unavailable / offline
+    - Step: Disable network or point AppConfig to a non-existent host.
+    - Expect: `NetworkOrAssetImage` falls back to packaged `assets/` for all UI images. No uncaught exceptions.
+  - Scenario C: Partial content / missing remote file
+    - Step: Leave some hosted URLs missing (e.g., remove one champion image from hosting).
+    - Expect: Widget displays local asset for missing item and logs a single warning; app remains usable.
+
+- Navigation flows
+  - Home -> Tournament detail -> Tournament hub -> Season -> SeasonDetailScreen
+    - Test: Tap a season card and verify banner, champion, stadium, and ball images show (remote-first) and fixtures render.
+    - Edge cases: Season missing champion (null or blank) — verify placeholder shown.
+
+- History page
+  - Test: Open history page and verify trophy/logo renders (uses `Tournament.hostedTrophyUrl`).
+
+- Splash and startup
+  - Test: App starts and splash screen displays background image (precache recommended). Startup time within acceptable range (measure median cold start).
+
+- Analyzer / linter
+  - Run: `flutter analyze`.
+  - Expect: No critical errors. Deprecations (withOpacity) should be updated where straightforward.
+
+3) Automated tests (minimal set)
+- Unit tests
+  - Test Tournament.hostedUrlForAsset(): verify correct URL generation for known inputs.
+  - Test NetworkOrAssetImage._effectiveRemoteUrl() behavior (expose by making it package-private or test visible behaviors via widget tests).
+
+- Widget tests
+  - Render `NetworkOrAssetImage` with a fake HttpClient that returns success and verify an Image widget appears after pumpAndSettle.
+  - Render `NetworkOrAssetImage` with failing network and verify Image.asset is used.
+  - Navigation test: pump the app, tap a season card, and confirm SeasonDetailScreen appears with expected widgets.
+
+4) CI skeleton (GitHub Actions)
+- Steps:
+  - checkout
+  - setup Flutter
+  - flutter pub get
+  - flutter analyze
+  - flutter test --coverage
+  - optional: build web (flutter build web) to ensure assets compile
+
+5) Manual smoke test checklist
+- [ ] Cold start: splash shows background image.
+- [ ] Home: tournament list loads, logos visible.
+- [ ] Tournament hub: seasons list displays; tapping a season opens SeasonDetailScreen.
+- [ ] Season detail: banner, champion, stadium, ball images visible; fixtures list present.
+- [ ] History: trophy image present.
+- [ ] Offline mode: turn off network and verify local assets show.
+
+6) Performance & production considerations
+- Use cached_network_image for better caching on Android/iOS. It handles disk cache and aggressive memory policies.
+- For web, prefer smaller assets (create a `public/assets/web/` set with web-sized images). Consider responsive asset naming (e.g., stadium_640.jpg, stadium_1280.jpg) and pass appropriate URLs from Tournament helpers.
+
+7) Small risk fixes to apply now (low-risk, high-value)
+- Replace uses of withOpacity() per analyzer recommendations.
+- Add a small preload on splash: precache critical images (logos, splash background, app icon). Call precacheImage for remote URLs conditionally.
+- Add a single integration test that navigates from home -> season detail.
+
+8) Deliverables
+- `assignment_qa_report.md` and `assignment_qa_report.txt` placed in repo root.
+- A minimal test file `test/network_or_asset_image_test.dart` scaffold (optional next step).
+
+Completion notes
+- I tailored this plan to the codebase by inspecting `lib/widgets/network_or_asset_image.dart` and `lib/tournament.dart`. If you'd like, I can (A) add the test scaffolds now and wire a CI workflow, or (B) generate the PDF version of this document locally if you enable Python/pandoc or run the conversion on your machine.

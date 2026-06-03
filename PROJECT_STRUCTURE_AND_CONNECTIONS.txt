@@ -1,0 +1,421 @@
+================================================================================
+BALLVAULT FOOTBALL APP - PROJECT STRUCTURE & FILE CONNECTIONS
+================================================================================
+Generated: December 4, 2025
+
+================================================================================
+📁 MAIN LIB FILES (15 Core Files)
+================================================================================
+
+1. main.dart (Entry Point)
+   ├─ Imports: firebase_core, homescreen, detailscreen, tournament, splash_screen
+   ├─ Purpose: App initialization, Firebase setup, runs MyApp
+   └─ Connects to: splash_screen.dart → homescreen.dart
+
+2. config.dart (Configuration)
+   ├─ Imports: None
+   ├─ Purpose: Stores Firebase hosting URL for remote assets
+   └─ Used by: tournament.dart
+
+3. tournament.dart (Data Model - 1129 lines!)
+   ├─ Imports: flutter/material, config.dart
+   ├─ Purpose: 
+   │  • Defines Tournament class with all properties
+   │  • Contains ALL hardcoded tournament data (13 tournaments)
+   │  • Helper methods for hosted URLs (Firebase)
+   ├─ Data includes: Premier League, Bundesliga, Champions League, 
+   │                 Europa, Conference, Asian Cup, La Liga, Serie A,
+   │                 Ligue 1, World Cup, Euro, Copa América, AFCON
+   └─ Used by: ALL pages that need tournament data
+
+4. splash_screen.dart (First Screen)
+   ├─ Imports: flutter/material, dart:math, widgets/network_or_asset_image, tournament
+   ├─ Purpose: Animated splash screen with football animation
+   ├─ Animation: Bouncing football with rotation
+   └─ Navigates to: homescreen.dart (after 3 seconds)
+
+5. homescreen.dart (Main Hub)
+   ├─ Imports: flutter/material, tournament, detailscreen, widgets/network_or_asset_image
+   ├─ Purpose: Main screen with two tabs and search
+   ├─ Features:
+   │  • Tab 1: Club Football tournaments
+   │  • Tab 2: International Football tournaments
+   │  • Search functionality
+   │  • Tournament grid cards
+   └─ Navigates to: detailscreen.dart (when tournament card clicked)
+
+6. detailscreen.dart (Tournament Years)
+   ├─ Imports: flutter/material, tournament, tournament_hub, widgets/network_or_asset_image
+   ├─ Purpose: Shows all years/seasons for a tournament in a grid
+   ├─ Features:
+   │  • Year cards with champion logos
+   │  • Trophy header image
+   │  • Tournament info section
+   └─ Navigates to: tournament_hub.dart (when year card clicked)
+
+7. tournament_hub.dart (Hub Options)
+   ├─ Imports: flutter/material, tournament, seasondetailscreen, 
+   │           widgets/network_or_asset_image, theme/app_theme,
+   │           history_page, statistics_page
+   ├─ Purpose: Hub screen with 4 navigation options + seasons list
+   ├─ Options:
+   │  1. Seasons → _SeasonsListPage (internal widget)
+   │  2. History → history_page.dart
+   │  3. Statistics → statistics_page.dart
+   │  4. Finals → Placeholder
+   ├─ Contains: _SeasonsListPage widget (simplified season cards)
+   └─ Navigates to: seasondetailscreen.dart (when season card clicked)
+
+8. seasondetailscreen.dart (Season Details)
+   ├─ Imports: flutter/material, playerstats, widgets/network_or_asset_image,
+   │           fixtures, theme/app_theme
+   ├─ Purpose: Shows detailed info for a specific season/year
+   ├─ Features:
+   │  • Celebration banner
+   │  • Winner info cards (Ball, Stadium, Host)
+   │  • Final Match card
+   │  • Player Stats CTA → playerstats.dart
+   │  • Fixtures CTA → fixtures.dart
+   ├─ Contains: MatchFixture class (model for fixtures)
+   ├─ Contains: FinalMatchDetailScreen widget (final match details)
+   └─ Navigates to: playerstats.dart, fixtures.dart
+
+9. fixtures.dart (Match Fixtures)
+   ├─ Imports: flutter/material, seasondetailscreen (for MatchFixture)
+   ├─ Purpose: Displays all fixtures in tabs
+   ├─ Features:
+   │  • Tab 1: Group Stage → GroupStageTab widget
+   │  • Tab 2: Knockout Stage → KnockoutStageTab widget
+   │  • Match cards with scores
+   │  • Special styling for Final match
+   ├─ Contains: GroupStageTab, KnockoutStageTab widgets
+   └─ Receives data from: seasondetailscreen.dart
+
+10. playerstats.dart (Player Statistics)
+    ├─ Imports: flutter/material, widgets/network_or_asset_image
+    ├─ Purpose: Player statistics with rankings
+    ├─ Features:
+    │  • PlayerStatsDetailScreen: Main hub with 4 stat categories
+    │    - Top Scorers (⚽ red)
+    │    - Top Assisters (🎯 blue)
+    │    - Clean Sheets (🧤 green)
+    │    - Player of Tournament (🏅 gold)
+    │  • PlayerListScreen: Ranked player list
+    │    - Numbered rank circles
+    │    - Player avatars
+    │    - Stat values with icons
+    ├─ Contains: PlayerStatsDetailScreen, PlayerListScreen classes
+    └─ Receives data from: seasondetailscreen.dart
+
+11. history_page.dart (Tournament History)
+    ├─ Imports: flutter/material, tournament, widgets/network_or_asset_image,
+    │           theme/app_theme
+    ├─ Purpose: Tournament history with timeline
+    ├─ Features:
+    │  • Trophy header
+    │  • About/History text card
+    │  • Animated timeline with events
+    │  • Scroll-based animations
+    ├─ Helper methods:
+    │  • _getTournamentAccent() - color mapping
+    │  • _getTournamentGradient() - gradient mapping
+    │  • _getHistoryText() - tournament descriptions
+    │  • _getTimelineData() - timeline events
+    ├─ Contains: AnimatedTransform widget (custom animation)
+    └─ Navigated from: tournament_hub.dart
+
+12. statistics_page.dart (Tournament Statistics)
+    ├─ Imports: flutter/material, tournament, theme/app_theme
+    ├─ Purpose: Shows tournament-wide statistics
+    ├─ Features:
+    │  • Tournament header card
+    │  • Stat cards (most titles, records, etc.)
+    │  • Scroll-based animations
+    ├─ Helper methods:
+    │  • _getTournamentAccent() - color mapping
+    │  • _calculateTournamentStats() - stat calculations
+    └─ Navigated from: tournament_hub.dart
+
+13. legends_page.dart (Placeholder)
+    ├─ Imports: flutter/material, ../tournament
+    ├─ Purpose: Future feature - tournament legends
+    └─ Status: Placeholder with "coming soon" message
+
+14. top_teams_page.dart (Placeholder)
+    ├─ Imports: flutter/material, ../tournament
+    ├─ Purpose: Future feature - top teams
+    └─ Status: Placeholder with "coming soon" message
+
+
+================================================================================
+📁 SUPPORT FILES (2 Files)
+================================================================================
+
+15. theme/app_theme.dart (Theming System)
+    ├─ Imports: flutter/material
+    ├─ Purpose: Centralized tournament theming
+    ├─ Features:
+    │  • accentFor(name) - returns tournament accent color
+    │  • backgroundWhiteAccent(name) - white gradient backgrounds
+    │  • cardWhiteAccent(name) - card gradients
+    │  • _themeGradient() - color mapping for 13 tournaments
+    └─ Used by: tournament_hub, seasondetailscreen, history_page,
+                statistics_page, fixtures, playerstats
+
+16. widgets/network_or_asset_image.dart (Image Widget)
+    ├─ Imports: flutter/material
+    ├─ Purpose: Unified image loading (network + asset)
+    ├─ Features:
+    │  • Tries remote URL first (Firebase hosting)
+    │  • Falls back to local asset
+    │  • Shows placeholder on error
+    └─ Used by: ALL pages with images
+
+
+================================================================================
+🔗 NAVIGATION FLOW
+================================================================================
+
+[App Start]
+    ↓
+main.dart (Firebase init)
+    ↓
+splash_screen.dart (3 second animation)
+    ↓
+homescreen.dart (2 tabs: Club/International)
+    ↓
+    ├─ User taps tournament card
+    ↓
+detailscreen.dart (Shows years grid)
+    ↓
+    ├─ User taps year card
+    ↓
+tournament_hub.dart (4 options + seasons list)
+    ↓
+    ├─────────────────┬──────────────────┬──────────────┐
+    ↓                 ↓                  ↓              ↓
+    [Seasons]    [History]        [Statistics]   [Finals-TODO]
+    ↓                 ↓                  ↓              
+_SeasonsListPage  history_page    statistics_page     
+    ↓
+    ├─ User taps season card
+    ↓
+seasondetailscreen.dart (Season details + CTAs)
+    ↓
+    ├─────────────────┬──────────────────┐
+    ↓                 ↓                  ↓
+[Player Stats]    [Fixtures]      [Final Match]
+    ↓                 ↓                  ↓
+playerstats.dart  fixtures.dart  FinalMatchDetailScreen
+    ↓
+    ├─ User taps stat category
+    ↓
+PlayerListScreen (Ranked list)
+
+
+================================================================================
+📊 DATA FLOW
+================================================================================
+
+tournament.dart (CENTRAL DATA SOURCE)
+    ↓
+    ├─ Contains List<Tournament> tournaments
+    │  └─ Each Tournament has:
+    │     ├─ name, logo, trophy
+    │     ├─ years[] (list of seasons)
+    │     ├─ champions{} (year → logo mapping)
+    │     └─ seasonDetails{} (year → detailed season data)
+    │        └─ Each season has:
+    │           ├─ winnerName, ball, stadium, host, bannerImage
+    │           ├─ fixtures[] (MatchFixture objects)
+    │           ├─ goals[] (player stats)
+    │           ├─ assists[] (player stats)
+    │           ├─ cleanSheets[] (player stats)
+    │           └─ potm[] (player of tournament)
+    ↓
+    ├─ homescreen.dart → displays all tournaments
+    ├─ detailscreen.dart → displays years + champions
+    ├─ tournament_hub.dart → displays season options
+    ├─ seasondetailscreen.dart → displays full season details
+    ├─ fixtures.dart → displays fixtures from season
+    ├─ playerstats.dart → displays player stats from season
+    ├─ history_page.dart → displays tournament info
+    └─ statistics_page.dart → calculates stats from all seasons
+
+
+================================================================================
+🎨 THEMING SYSTEM
+================================================================================
+
+theme/app_theme.dart
+    ↓
+    Provides consistent theming for 13 tournaments:
+    ├─ Premier League    → Purple (#CED8FF)
+    ├─ Bundesliga        → Red (#F44336)
+    ├─ Champions League  → Indigo (#BFC3E8)
+    ├─ Europa League     → Orange (#FF5722)
+    ├─ Conference League → Green (#4CAF50)
+    ├─ Asian Cup         → Orange (#FF9800)
+    ├─ La Liga           → Red (#D32F2F)
+    ├─ Serie A           → Light Blue (#81D4FA)
+    ├─ Ligue 1           → Blue (#64B5F6)
+    ├─ FIFA World Cup    → Teal (#26A69A)
+    ├─ UEFA Euro         → Blue (#42A5F5)
+    ├─ Copa América      → Amber (#FFB300)
+    └─ AFCON             → Green (#66BB6A)
+    ↓
+    Used by all presentation pages for:
+    ├─ AppBar backgrounds (accent colors)
+    ├─ Body backgrounds (white gradient with accent tint)
+    ├─ Card backgrounds (white with accent borders)
+    └─ Shadows (accent + black combinations)
+
+
+================================================================================
+🔧 HELPER METHODS LOCATION
+================================================================================
+
+Tournament Color Mapping:
+├─ history_page.dart → _getTournamentAccent(), _getTournamentGradient()
+├─ statistics_page.dart → _getTournamentAccent()
+└─ theme/app_theme.dart → accentFor() (centralized)
+
+Tournament Content:
+├─ history_page.dart → _getHistoryText(), _getTimelineData()
+├─ statistics_page.dart → _calculateTournamentStats()
+└─ tournament.dart → hostedUrlForAsset(), seasonHostedAsset()
+
+Player Stats:
+├─ playerstats.dart → _getStatIcon(), _getStatLabel(), _getList()
+└─ seasondetailscreen.dart → Passes data to PlayerStatsDetailScreen
+
+Fixtures:
+└─ fixtures.dart → Match card building logic in tabs
+
+
+================================================================================
+📦 MODELS & DATA CLASSES
+================================================================================
+
+1. Tournament (tournament.dart)
+   ├─ Properties: name, logo, trophy, years, champions, seasonDetails,
+   │              themeGradient, type, description
+   └─ Methods: hostedUrlForAsset(), seasonHostedAsset()
+
+2. MatchFixture (seasondetailscreen.dart)
+   ├─ Properties: team1, team2, score1, score2, round, date, stadium
+   └─ Used by: seasondetailscreen.dart, fixtures.dart
+
+3. Player Stats (implicit in seasonDetails maps)
+   └─ Structure: {name, team, image, value}
+
+
+================================================================================
+🎯 KEY DEPENDENCIES
+================================================================================
+
+main.dart depends on:
+├─ firebase_core (Firebase initialization)
+├─ splash_screen.dart
+└─ homescreen.dart
+
+All screens depend on:
+├─ flutter/material (UI framework)
+└─ tournament.dart (data source)
+
+Image-heavy screens depend on:
+└─ widgets/network_or_asset_image.dart
+
+Themed screens depend on:
+└─ theme/app_theme.dart
+
+
+================================================================================
+⚠️ CURRENT ARCHITECTURE ISSUES
+================================================================================
+
+1. ALL DATA IN ONE FILE
+   └─ tournament.dart is 1129 lines with hardcoded data
+   
+2. NO SEPARATION OF CONCERNS
+   └─ Data, business logic, and UI mixed together
+
+3. HELPER METHODS IN SCREENS
+   └─ _getTournamentAccent() duplicated in multiple files
+
+4. MODEL IN SCREEN FILE
+   └─ MatchFixture defined in seasondetailscreen.dart
+
+5. NO REPOSITORY PATTERN
+   └─ Direct access to Tournament list everywhere
+
+6. NO STATE MANAGEMENT
+   └─ All StatefulWidgets with local state
+
+7. NO DEPENDENCY INJECTION
+   └─ Everything tightly coupled
+
+
+================================================================================
+💡 RECOMMENDED REFACTOR (From Previous Analysis)
+================================================================================
+
+See CLEAN_ARCHITECTURE_REFACTOR_PLAN.txt for:
+├─ Proposed 3-layer architecture (Data/Domain/Presentation)
+├─ File migration strategy
+├─ Dependency injection setup
+├─ State management approach
+└─ 8-week implementation timeline
+
+
+================================================================================
+📈 COMPLEXITY METRICS
+================================================================================
+
+Total Dart Files: 16 files
+Largest File: tournament.dart (1129 lines)
+Navigation Depth: 4 levels (home → detail → hub → season → stats/fixtures)
+Number of Tournaments: 13
+Total Seasons: ~78 seasons across all tournaments
+Number of Widgets: 25+ custom widgets
+Number of Models: 2 (Tournament, MatchFixture)
+
+
+================================================================================
+🔍 QUICK REFERENCE - FILE PURPOSES
+================================================================================
+
+Entry & Init:
+├─ main.dart           → App entry, Firebase init
+└─ config.dart         → Firebase hosting URL
+
+Navigation:
+├─ splash_screen.dart  → Animated splash (3s)
+├─ homescreen.dart     → Main hub with tabs
+├─ detailscreen.dart   → Tournament years grid
+└─ tournament_hub.dart → Season options hub
+
+Content:
+├─ seasondetailscreen.dart → Season details
+├─ fixtures.dart           → Match fixtures
+├─ playerstats.dart        → Player statistics
+├─ history_page.dart       → Tournament history
+├─ statistics_page.dart    → Tournament stats
+├─ legends_page.dart       → Placeholder
+└─ top_teams_page.dart     → Placeholder
+
+Infrastructure:
+├─ tournament.dart               → Data model & data
+├─ theme/app_theme.dart          → Theming system
+└─ widgets/network_or_asset_image.dart → Image loading
+
+
+================================================================================
+END OF DOCUMENT
+================================================================================
+
+For detailed refactoring plan, see the comprehensive analysis provided earlier.
+For player stats data structure, see PLAYER_STATS_README.md
+
+Project Status: Fully functional, needs architectural refactoring
+Last Updated: December 4, 2025

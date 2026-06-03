@@ -1,0 +1,125 @@
+PROJECT TECHNICAL OVERVIEW — BALLVAULT
+
+1) Purpose & Scope
+- Flutter app to explore football tournaments and seasons (club + international), showing winners, stadiums, official match balls, celebrations, history, and stats.
+- Platforms: Flutter mobile + web; images served via Firebase Hosting with local asset fallback.
+- Objectives (SPM + Technical)
+  • Architectural Robustness: Maintainable Clean Architecture decoupling UI from business logic (DI in `lib/main.dart`, BLoC in `lib/detailscreen.dart`, entities/models in `lib/features/tournament/...`).
+  • Data Reliability: Strict data mapping and strong typing using `SeasonDetails` (`lib/features/tournament/domain/entities/season_details.dart`) and `SeasonDetailsModel` to avoid ghost data (nulls/missing images).
+  • Scalability: Foundation for future features (live fixtures, analytics) without large refactors by centralizing data in `lib/shared/data/tournament_data.dart` and repositories.
+  • Performance & UX: “Zero‑latency” feel via `NetworkOrAssetImage` (`lib/widgets/network_or_asset_image.dart`) with network‑first precache + short timeout and asset fallback, plus CDN caching through Firebase Hosting (`lib/config.dart`, `firebase.json`).
+  • Observability & QA: Lints (`analysis_options.yaml`), recommended unit/widget/integration tests, and CI asset validation against `pubspec.yaml`/`assets/`/`tournament_data.dart` to prevent regressions.
+  • Configurability & DevOps: Centralized config (`AppConfig.firebaseHostingBaseUrl` in `lib/config.dart`), consistent hosting cache headers (`firebase.json`), and scriptable deployments.
+  • Offline Resilience: Keep critical logos and images locally in `assets/` with declarations in `pubspec.yaml` to ensure graceful offline browsing when network is unavailable.
+  • Theming & Accessibility Consistency: Centralized gradient maps and white‑logo rules across `lib/detailscreen.dart`, `lib/tournament_hub.dart`, `lib/history_page.dart`, `lib/theme/app_theme.dart` to ensure readability and consistent brand identity.
+
+2) Entry & Configuration
+- Entrypoint: `lib/main.dart`
+  • Initializes Firebase; sets up DI (`initializeDependencies()`); wires routes (splash → home → details → season).
+- Config: `lib/config.dart`
+  • `AppConfig.firebaseHostingBaseUrl` centralizes remote image base path.
+
+3) Architecture Overview (Clean Architecture + legacy)
+- Clean layers:
+  • Domain: `lib/features/tournament/domain/entities/` (e.g., `season_details.dart`, `tournament.dart`).
+  • Data: `lib/features/tournament/data/models/` (e.g., `season_details_model.dart`).
+  • Presentation: `lib/features/tournament/presentation/bloc/` (Tournament BLoC used in `detailscreen.dart`).
+- Shared data source: `lib/shared/data/tournament_data.dart` holds raw maps for tournaments/seasons.
+- Legacy data: `lib/tournament.dart` (older inline dataset + helpers). Migration in progress to a single repository using `shared/data/tournament_data.dart`.
+
+4) Navigation & State
+- Routes: Splash (`splash_screen.dart`) → Home (`homescreen.dart`) → Details (`detailscreen.dart`) → Tournament Hub (`tournament_hub.dart`) → Season Detail (`seasondetailscreen.dart`).
+- BLoC: `detailscreen.dart` resolves a DI-injected `TournamentBloc` to fetch a single tournament and drive detail UI.
+
+5) Image Loading Strategy
+- Widget: `lib/widgets/network_or_asset_image.dart`
+  • Network-first: builds remote URL using hosted base; precaches image with short timeout.
+  • Fallback: if timeout/error, renders local asset immediately; placeholder shown during precache.
+  • Benefits: fast perceived performance, resilience to network issues.
+
+6) Key Data Contracts (entities/models)
+- `SeasonDetails` (`lib/features/tournament/domain/entities/season_details.dart`)
+  • Fields: `winnerName`, `winnerLogo` (asset path), `ball` (image path), `ballName` (human-readable), `stadiumName` (text), `stadium` (image path), `host`, celebration images, stats, fixtures.
+  • Note: Clear separation of name vs image fields prevents UI mapping errors.
+- `SeasonDetailsModel` (`lib/features/tournament/data/models/season_details_model.dart`)
+  • Mapping: `stadiumName: map['stadium']`, `stadium: map['stadiumImage']`, `ballName: map['ballName']`.
+  • Supports `fromMap`, `fromJson`, `toJson`; aligns raw data keys to domain entity fields.
+
+7) Theming & Branding
+- Gradients and logo treatment live in:
+  • `lib/detailscreen.dart` (splash gradient map + white logo filter for UCL/PL).
+  • `lib/tournament_hub.dart` (card gradients).
+  • `lib/history_page.dart`, `lib/theme/app_theme.dart` (theme constants).
+- Notable settings:
+  • UCL gradient: deep navy (`0xFF001A3D`) for brand accuracy.
+  • Copa gradient: darker amber for contrast; white-filter logos where needed.
+
+8) Data Hygiene & Assets
+- Assets declared in `pubspec.yaml`; catalog maintained in `pubspec_images_list.txt`.
+- Champions arrays in `tournament_data.dart` use asset paths (e.g., `assets/psg.png`) instead of team names.
+- Recommendation: CI asset validator to cross-check `tournament_data.dart` references against `pubspec.yaml` and filesystem.
+
+9) Testing & Quality (recommended)
+- Unit tests: model mapping (`SeasonDetailsModel`), URL helpers, repository adapters.
+- Widget tests: `NetworkOrAssetImage` timeout/fallback behavior; season card logo rendering within timeout.
+- Integration: navigation flows and BLoC state transitions.
+- Tooling: `analysis_options.yaml` for lints; `dart format` for style.
+
+10) Known Risks & Roadmap
+- Mixed data sources (legacy vs clean) can diverge → unify via repository; phase out `lib/tournament.dart`.
+- Incomplete `ballName` coverage across all tournaments → continue populating `ballName` where `ball` exists.
+- Large images affect performance → consider thumbnails or progressive loading; consistent placeholders.
+
+11) Core Improvements Implemented
+- Stadium mapping fixed: separate `stadiumName` vs `stadium` image; model/entity updated; UI shows correct label + image.
+- Champion logos fixed: champions arrays standardized to asset paths; assets normalized.
+- Network image UX improved: precache timeout + asset fallback; retained network-first behavior.
+- Ball naming: `ballName` added; header simplified to "OFFICIAL MATCH BALL"; subtext uses `ballName`.
+- Theming unified: UCL deep navy; Copa darker amber; consistent logo filters.
+
+12) Developer Notes
+- Prefer consuming data via `shared/data/tournament_data.dart` through models/entities; avoid direct legacy usage.
+- Keep configuration centralized in `lib/config.dart`.
+- Reuse `NetworkOrAssetImage` across screens for consistent loading behavior.
+- When adding seasons/tournaments:
+  • Provide asset paths (logos, stadium, ball) in `assets/` and declare in `pubspec.yaml`.
+  • Provide `ballName` when `ball` image exists.
+  • Validate gradient mapping and white-filter needs.
+
+13) Firebase Hosting — Images & CDN
+- Purpose: Serve images (stadium, balls, celebrations, some logos) over CDN with cache for fast loads.
+- Configuration:
+  • Base URL centralized in `lib/config.dart` as `AppConfig.firebaseHostingBaseUrl` (e.g., `https://<your-project>.web.app/` or `https://<your-project>.firebaseapp.com/`).
+  • Network image URLs are derived either directly from provided remote paths or from asset paths by prefixing with the hosting base.
+- Usage in code:
+  • `lib/widgets/network_or_asset_image.dart`:
+    - Constructs effective remote URL using `AppConfig.firebaseHostingBaseUrl` when needed.
+    - Attempts to `precacheImage` with a short timeout (1–2s) to avoid UI stalls.
+    - Fallbacks to local asset if fetching fails or times out.
+- Caching & headers (recommended):
+  • Set long cache headers for static images in `firebase.json` under `hosting.headers` (e.g., `Cache-Control: public, max-age=31536000, immutable`).
+  • Use immutable filenames (content-hashed) to avoid cache invalidation issues when updating images.
+- Deployment notes:
+  • Ensure all images intended for remote use are placed under `public/` or configured hosting directory.
+  • Validate that paths used in `tournament_data.dart` correspond to hosted locations when using remote URLs.
+  • Prefer asset fallback retained in `assets/` and declared in `pubspec.yaml` to guarantee offline and failure resilience.
+- Operational tips:
+  • Consider resizing/optimizing large images (WebP/JPEG) to reduce bandwidth and improve first paint.
+  • Monitor hosting via Firebase console; audit 404s to reconcile `tournament_data.dart` paths.
+  • For critical UI surfaces (season cards), keep small logo assets locally and use remote hosting for larger, less frequently viewed media (celebrations, stadium panoramas).
+
+Challenges & Solutions — Additional Key Items
+3. Challenge: Stadium image rendering failures due to ambiguous fields (text vs image path)
+   ○ Solution: Split `stadiumName` (text) from `stadium` (image path) in `SeasonDetails` (`lib/features/tournament/domain/entities/season_details.dart`), and corrected mapping in `SeasonDetailsModel` (`lib/features/tournament/data/models/season_details_model.dart`) to use `stadiumName: map['stadium']` and `stadium: map['stadiumImage']`. Updated UI in `lib/seasondetailscreen.dart` to bind label vs image correctly.
+
+4. Challenge: Network image hangs leading to long placeholders and poor UX
+   ○ Solution: Enhanced `NetworkOrAssetImage` (`lib/widgets/network_or_asset_image.dart`) with a short `precacheImage` timeout (≈1–2s) and deterministic asset fallback; centralized remote URL building via `AppConfig.firebaseHostingBaseUrl` in `lib/config.dart`. This restored a "zero-latency" feel with reliable fallback.
+
+5. Challenge: Brand theming inconsistencies across screens (gradients and logo readability)
+   ○ Solution: Harmonized gradients and white-logo rules across `lib/detailscreen.dart`, `lib/tournament_hub.dart`, `lib/history_page.dart`, and `lib/theme/app_theme.dart`—notably setting UCL deep navy (`0xFF001A3D`) and darkening Copa. Applied white-logo filters for UCL/PL to ensure contrast.
+
+6. Challenge: Dual data source divergence (legacy `lib/tournament.dart` vs clean `lib/shared/data/tournament_data.dart`)
+   ○ Solution: Documented a migration path to unify on the clean data source through repository/Model usage; began phasing out legacy reads in views. This reduces inconsistent behavior and improves maintainability.
+
+7. Challenge: Asset integrity gaps (undeclared or missing files referenced in data)
+   ○ Solution: Maintained an asset catalog (`pubspec_images_list.txt`), ensured images are declared in `pubspec.yaml`, and recommended a CI validator that cross-checks `tournament_data.dart` paths with filesystem and pubspec to prevent runtime asset errors.

@@ -1,0 +1,1392 @@
+// lib/playerstats.dart// lib/playerstats.dart
+
+import 'package:flutter/material.dart';import 'package:flutter/material.dart';
+
+import 'widgets/network_or_asset_image.dart';
+
+/// Player list screen — displays top-N players for a chosen stat
+
+/// Enhanced Player list screen with podium and imagesclass PlayerListScreen extends StatelessWidget {
+
+class PlayerListScreen extends StatelessWidget {  final String title;
+
+  final String title;  final List<Map<String, dynamic>> players;
+
+  final List<Map<String, dynamic>> players;  final Color? accentColor;
+
+  final Color? accentColor;
+
+  final String statType; // 'goals', 'assists', 'cleansheets', 'potm'  const PlayerListScreen({
+
+    super.key,
+
+  const PlayerListScreen({    required this.title,
+
+    super.key,    required this.players,
+
+    required this.title,    this.accentColor,
+
+    required this.players,  });
+
+    this.accentColor,
+
+    this.statType = 'goals',  Color get _accent => accentColor ?? const Color(0xFFCED8FF);
+
+  });
+
+  @override
+
+  Color get _accent => accentColor ?? const Color(0xFFCED8FF);  Widget build(BuildContext context) {
+
+    return Scaffold(
+
+  IconData _getStatIcon() {      backgroundColor: Colors.white,
+
+    switch (statType.toLowerCase()) {      appBar: AppBar(
+
+      case 'goals':        backgroundColor: _accent,
+
+      case 'scorer':        elevation: 0,
+
+      case 'scorers':        foregroundColor: Colors.white,
+
+        return Icons.sports_soccer;        title: Text(
+
+      case 'assists':          title,
+
+      case 'assister':          style: const TextStyle(
+
+      case 'assisters':            color: Colors.white,
+
+        return Icons.electric_bolt;            fontWeight: FontWeight.w600,
+
+      case 'cleansheets':            letterSpacing: 0.5,
+
+      case 'clean sheets':          ),
+
+      case 'cs':        ),
+
+        return Icons.shield;        centerTitle: true,
+
+      case 'potm':      ),
+
+      case 'mvp':      body: Container(
+
+      case 'tournament':        decoration: BoxDecoration(
+
+        return Icons.emoji_events;          gradient: LinearGradient(
+
+      default:            colors: [
+
+        return Icons.star;              const Color(0xFFF5F7FA),
+
+    }              Colors.white,
+
+  }            ],
+
+            begin: Alignment.topCenter,
+
+  String _getStatLabel() {            end: Alignment.bottomCenter,
+
+    switch (statType.toLowerCase()) {            stops: const [0.0, 0.3],
+
+      case 'goals':          ),
+
+      case 'scorer':        ),
+
+      case 'scorers':        child: ListView.separated(
+
+        return 'Goals';          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+
+      case 'assists':          itemCount: players.length,
+
+      case 'assister':          separatorBuilder: (_, __) => const SizedBox(height: 12),
+
+      case 'assisters':          itemBuilder: (context, index) {
+
+        return 'Assists';            final p = players[index];
+
+      case 'cleansheets':            final name = p['name']?.toString() ?? 'Unknown';
+
+      case 'clean sheets':            final team = p['team']?.toString() ?? '—';
+
+      case 'cs':            final value = p['value']?.toString() ?? '';
+
+        return 'Clean Sheets';
+
+      default:            return Container(
+
+        return 'Stats';              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+
+    }              decoration: BoxDecoration(
+
+  }                color: Colors.white,
+
+                borderRadius: BorderRadius.circular(16),
+
+  @override                border: Border.all(
+
+  Widget build(BuildContext context) {                  color: _accent.withOpacity(0.25),
+
+    return Scaffold(                  width: 1.5,
+
+      backgroundColor: Colors.white,                ),
+
+      appBar: AppBar(                boxShadow: [
+
+        backgroundColor: _accent,                  BoxShadow(
+
+        elevation: 0,                    color: _accent.withOpacity(0.1),
+
+        foregroundColor: Colors.white,                    blurRadius: 8,
+
+        title: Text(                    spreadRadius: 1,
+
+          title,                    offset: const Offset(0, 3),
+
+          style: const TextStyle(                  ),
+
+            color: Colors.white,                  BoxShadow(
+
+            fontWeight: FontWeight.w600,                    color: Colors.black.withOpacity(0.05),
+
+            letterSpacing: 0.5,                    blurRadius: 4,
+
+          ),                    offset: const Offset(0, 2),
+
+        ),                  ),
+
+        centerTitle: true,                ],
+
+      ),              ),
+
+      body: Container(              child: Row(
+
+        decoration: BoxDecoration(                children: [
+
+          gradient: LinearGradient(                  Container(
+
+            colors: [                    width: 44,
+
+              const Color(0xFFF5F7FA),                    height: 44,
+
+              Colors.white,                    decoration: BoxDecoration(
+
+            ],                      color: _accent,
+
+            begin: Alignment.topCenter,                      shape: BoxShape.circle,
+
+            end: Alignment.bottomCenter,                      boxShadow: [
+
+            stops: const [0.0, 0.3],                        BoxShadow(
+
+          ),                          color: _accent.withOpacity(0.3),
+
+        ),                          blurRadius: 6,
+
+        child: players.isEmpty                          offset: const Offset(0, 2),
+
+            ? _buildEmptyState()                        ),
+
+            : CustomScrollView(                      ],
+
+                slivers: [                    ),
+
+                  // Podium for top 3                    alignment: Alignment.center,
+
+                  if (players.length >= 3)                    child: Text(
+
+                    SliverToBoxAdapter(                      '${index + 1}',
+
+                      child: _buildPodium(players.take(3).toList()),                      style: const TextStyle(
+
+                    ),                        color: Colors.white,
+
+                        fontWeight: FontWeight.w800,
+
+                  // Rest of the players                        fontSize: 16,
+
+                  SliverPadding(                      ),
+
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),                    ),
+
+                    sliver: SliverList(                  ),
+
+                      delegate: SliverChildBuilderDelegate(                  const SizedBox(width: 14),
+
+                        (context, index) {                  Expanded(
+
+                          final actualIndex =                    child: Column(
+
+                              players.length >= 3 ? index + 3 : index;                      crossAxisAlignment: CrossAxisAlignment.start,
+
+                          if (actualIndex >= players.length) return null;                      children: [
+
+                        Text(
+
+                          final p = players[actualIndex];                          name,
+
+                          return _buildPlayerCard(p, actualIndex);                          style: TextStyle(
+
+                        },                            color: Colors.grey.shade800,
+
+                        childCount: players.length >= 3                            fontWeight: FontWeight.w700,
+
+                            ? players.length - 3                            fontSize: 15,
+
+                            : players.length,                          ),
+
+                      ),                          overflow: TextOverflow.ellipsis,
+
+                    ),                          maxLines: 1,
+
+                  ),                        ),
+
+                ],                        const SizedBox(height: 2),
+
+              ),                        Text(
+
+      ),                          team,
+
+    );                          style: TextStyle(
+
+  }                            color: Colors.grey.shade600,
+
+                            fontSize: 13,
+
+  Widget _buildEmptyState() {                            fontWeight: FontWeight.w500,
+
+    return Center(                          ),
+
+      child: Column(                          overflow: TextOverflow.ellipsis,
+
+        mainAxisAlignment: MainAxisAlignment.center,                          maxLines: 1,
+
+        children: [                        ),
+
+          Icon(                      ],
+
+            _getStatIcon(),                    ),
+
+            size: 80,                  ),
+
+            color: Colors.grey.shade300,                  const SizedBox(width: 8),
+
+          ),                  Container(
+
+          const SizedBox(height: 16),                    padding: const EdgeInsets.symmetric(
+
+          Text(                      horizontal: 12,
+
+            'No data available',                      vertical: 6,
+
+            style: TextStyle(                    ),
+
+              color: Colors.grey.shade600,                    decoration: BoxDecoration(
+
+              fontSize: 18,                      color: _accent.withOpacity(0.1),
+
+              fontWeight: FontWeight.w600,                      borderRadius: BorderRadius.circular(8),
+
+            ),                      border: Border.all(
+
+          ),                        color: _accent.withOpacity(0.3),
+
+          const SizedBox(height: 8),                        width: 1,
+
+          Text(                      ),
+
+            'Stats will appear here once added',                    ),
+
+            style: TextStyle(                    child: Text(
+
+              color: Colors.grey.shade500,                      value,
+
+              fontSize: 14,                      style: TextStyle(
+
+            ),                        color: _accent,
+
+          ),                        fontWeight: FontWeight.w800,
+
+        ],                        fontSize: 16,
+
+      ),                      ),
+
+    );                    ),
+
+  }                  ),
+
+                ],
+
+  Widget _buildPodium(List<Map<String, dynamic>> topThree) {              ),
+
+    // Reorder for podium: [2nd, 1st, 3rd]            );
+
+    final podiumOrder = topThree.length >= 3          },
+
+        ? [topThree[1], topThree[0], topThree[2]]        ),
+
+        : topThree.length == 2      ),
+
+            ? [topThree[1], topThree[0]]    );
+
+            : [topThree[0]];  }
+
+}
+
+    return Container(
+
+      margin: const EdgeInsets.all(20),/// Main Player Stats screen used by SeasonDetailScreen
+
+      padding: const EdgeInsets.all(24),class PlayerStatsDetailScreen extends StatelessWidget {
+
+      decoration: BoxDecoration(  final Map<String, dynamic> seasonDetails;
+
+        color: Colors.white,  final String? tournamentName;
+
+        borderRadius: BorderRadius.circular(24),  final Color? accentColor;
+
+        border: Border.all(
+
+          color: _accent.withOpacity(0.3),  const PlayerStatsDetailScreen({
+
+          width: 2,    super.key,
+
+        ),    required this.seasonDetails,
+
+        boxShadow: [    this.tournamentName,
+
+          BoxShadow(    this.accentColor,
+
+            color: _accent.withOpacity(0.2),  });
+
+            blurRadius: 20,
+
+            spreadRadius: 2,  List<Map<String, dynamic>> _getList(String key, {List<String>? aliases}) {
+
+            offset: const Offset(0, 8),    aliases ??= [];
+
+          ),    for (final k in [key, ...aliases]) {
+
+          BoxShadow(      final raw = seasonDetails[k];
+
+            color: Colors.black.withOpacity(0.08),      if (raw is List) {
+
+            blurRadius: 10,        return List<Map<String, dynamic>>.from(raw.map((item) {
+
+            offset: const Offset(0, 4),          if (item is String) return {'name': item};
+
+          ),          return Map<String, dynamic>.from(item as Map);
+
+        ],        }));
+
+      ),      }
+
+      child: Column(    }
+
+        children: [    return [];
+
+          // Trophy icon  }
+
+          Container(
+
+            padding: const EdgeInsets.all(12),  Color get _accent => accentColor ?? const Color(0xFFCED8FF);
+
+            decoration: BoxDecoration(
+
+              color: _accent.withOpacity(0.1),  @override
+
+              shape: BoxShape.circle,  Widget build(BuildContext context) {
+
+            ),    final goals = _getList('goals', aliases: ['topScorers', 'scorers']);
+
+            child: Icon(    final assists = _getList('assists', aliases: ['topAssists', 'assisters']);
+
+              Icons.emoji_events,    final cleanSheets = _getList('clean sheets',
+
+              color: _accent,        aliases: ['clean_sheets', 'cleanSheets', 'cs']);
+
+              size: 32,    final potm =
+
+            ),        _getList('potm', aliases: ['playerOfTournament', 'mvp', 'poty']);
+
+          ),
+
+          const SizedBox(height: 12),    return Scaffold(
+
+          Text(      backgroundColor: Colors.white,
+
+            'TOP PERFORMERS',      appBar: AppBar(
+
+            style: TextStyle(        backgroundColor: _accent,
+
+              color: _accent,        elevation: 0,
+
+              fontSize: 14,        centerTitle: true,
+
+              fontWeight: FontWeight.w800,        foregroundColor: Colors.white,
+
+              letterSpacing: 1.5,        title: Text(
+
+            ),          "Player Statistics",
+
+          ),          style: const TextStyle(
+
+          const SizedBox(height: 24),            color: Colors.white,
+
+          // Podium stands            fontWeight: FontWeight.w600,
+
+          Row(            letterSpacing: 0.5,
+
+            crossAxisAlignment: CrossAxisAlignment.end,          ),
+
+            mainAxisAlignment: MainAxisAlignment.center,        ),
+
+            children: [      ),
+
+              if (podiumOrder.length >= 2)      body: Container(
+
+                Expanded(        decoration: BoxDecoration(
+
+                  child: _buildPodiumPosition(          gradient: LinearGradient(
+
+                    podiumOrder[0],            colors: [
+
+                    2,              const Color(0xFFF5F7FA),
+
+                    Colors.grey.shade400,              Colors.white,
+
+                    height: 140,            ],
+
+                  ),            begin: Alignment.topCenter,
+
+                ),            end: Alignment.bottomCenter,
+
+              if (podiumOrder.isNotEmpty)            stops: const [0.0, 0.3],
+
+                Expanded(          ),
+
+                  child: _buildPodiumPosition(        ),
+
+                    podiumOrder[0],        child: ListView(
+
+                    1,          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+
+                    const Color(0xFFFFD700), // Gold          children: [
+
+                    height: 180,            _statCard(
+
+                  ),              context,
+
+                ),              title: 'Top Scorer',
+
+              if (podiumOrder.length >= 3)              emoji: '⚽',
+
+                Expanded(              accent: Colors.redAccent,
+
+                  child: _buildPodiumPosition(              onTapList: () => _openList(context, 'Top Scorers', goals),
+
+                    podiumOrder[2],            ),
+
+                    3,            _statCard(
+
+                    const Color(0xFFCD7F32), // Bronze              context,
+
+                    height: 120,              title: 'Top Assister',
+
+                  ),              emoji: '🎯',
+
+                ),              accent: Colors.blueAccent,
+
+            ],              onTapList: () => _openList(context, 'Top Assists', assists),
+
+          ),            ),
+
+        ],            _statCard(
+
+      ),              context,
+
+    );              title: 'Most Clean Sheets',
+
+  }              emoji: '🧤',
+
+              accent: Colors.greenAccent,
+
+  Widget _buildPodiumPosition(              onTapList: () => _openList(context, 'Clean Sheets', cleanSheets),
+
+    Map<String, dynamic> player,            ),
+
+    int position,            _statCard(
+
+    Color medalColor,              context,
+
+    {required double height},              title: 'Player of the Tournament',
+
+  ) {              emoji: '🏅',
+
+    final name = player['name']?.toString() ?? 'Unknown';              accent: Colors.amberAccent,
+
+    final team = player['team']?.toString() ?? '';              onTapList: () => _openList(context, 'Player of Tournament', potm),
+
+    final value = player['value']?.toString() ?? '0';            ),
+
+    final image = player['image']?.toString() ?? '';            const SizedBox(height: 18),
+
+          ],
+
+    return Column(        ),
+
+      children: [      ),
+
+        // Medal    );
+
+        Container(  }
+
+          width: position == 1 ? 42 : 36,
+
+          height: position == 1 ? 42 : 36,  Widget _statCard(
+
+          decoration: BoxDecoration(    BuildContext context, {
+
+            color: medalColor,    required String title,
+
+            shape: BoxShape.circle,    required String emoji,
+
+            border: Border.all(    required Color accent,
+
+              color: Colors.white,    required VoidCallback onTapList,
+
+              width: 3,  }) {
+
+            ),    return GestureDetector(
+
+            boxShadow: [      onTap: onTapList,
+
+              BoxShadow(      child: Container(
+
+                color: medalColor.withOpacity(0.4),        margin: const EdgeInsets.only(bottom: 16),
+
+                blurRadius: 12,        padding: const EdgeInsets.all(18),
+
+                offset: const Offset(0, 4),        decoration: BoxDecoration(
+
+              ),          color: Colors.white,
+
+            ],          borderRadius: BorderRadius.circular(18),
+
+          ),          border: Border.all(
+
+          alignment: Alignment.center,            color: accent.withOpacity(0.3),
+
+          child: Text(            width: 1.5,
+
+            '$position',          ),
+
+            style: TextStyle(          boxShadow: [
+
+              color: Colors.white,            BoxShadow(
+
+              fontWeight: FontWeight.w900,              color: accent.withOpacity(0.15),
+
+              fontSize: position == 1 ? 20 : 16,              blurRadius: 12,
+
+            ),              spreadRadius: 1,
+
+          ),              offset: const Offset(0, 4),
+
+        ),            ),
+
+        const SizedBox(height: 8),            BoxShadow(
+
+        // Player image              color: Colors.black.withOpacity(0.08),
+
+        Container(              blurRadius: 6,
+
+          width: position == 1 ? 90 : 70,              offset: const Offset(0, 2),
+
+          height: position == 1 ? 90 : 70,            ),
+
+          decoration: BoxDecoration(          ],
+
+            shape: BoxShape.circle,        ),
+
+            border: Border.all(        child: Row(
+
+              color: medalColor.withOpacity(0.3),          children: [
+
+              width: 3,            // emoji circle
+
+            ),            Container(
+
+            boxShadow: [              width: 68,
+
+              BoxShadow(              height: 68,
+
+                color: Colors.black.withOpacity(0.1),              decoration: BoxDecoration(
+
+                blurRadius: 8,                gradient: LinearGradient(
+
+                offset: const Offset(0, 4),                  colors: [
+
+              ),                    accent.withOpacity(0.15),
+
+            ],                    accent.withOpacity(0.08),
+
+          ),                  ],
+
+          child: ClipOval(                  begin: Alignment.topLeft,
+
+            child: image.isNotEmpty                  end: Alignment.bottomRight,
+
+                ? NetworkOrAssetImage(                ),
+
+                    assetPath: image,                shape: BoxShape.circle,
+
+                    fit: BoxFit.cover,                border: Border.all(
+
+                    placeholder: _buildPlaceholder(),                  color: accent.withOpacity(0.3),
+
+                  )                  width: 2,
+
+                : _buildPlaceholder(),                ),
+
+          ),              ),
+
+        ),              alignment: Alignment.center,
+
+        const SizedBox(height: 8),              child: Text(emoji, style: const TextStyle(fontSize: 32)),
+
+        // Name            ),
+
+        SizedBox(            const SizedBox(width: 18),
+
+          width: position == 1 ? 100 : 80,
+
+          child: Text(            // title and arrow
+
+            name,            Expanded(
+
+            textAlign: TextAlign.center,              child: Text(
+
+            style: TextStyle(                title.toUpperCase(),
+
+              color: Colors.grey.shade800,                style: TextStyle(
+
+              fontWeight: FontWeight.w700,                  color: accent,
+
+              fontSize: position == 1 ? 14 : 12,                  fontWeight: FontWeight.w700,
+
+            ),                  fontSize: 15,
+
+            maxLines: 2,                  letterSpacing: 0.8,
+
+            overflow: TextOverflow.ellipsis,                ),
+
+          ),                overflow: TextOverflow.ellipsis,
+
+        ),                maxLines: 2,
+
+        if (team.isNotEmpty) ...[              ),
+
+          const SizedBox(height: 4),            ),
+
+          SizedBox(            const SizedBox(width: 8),
+
+            width: position == 1 ? 100 : 80,            Container(
+
+            child: Text(              padding: const EdgeInsets.all(8),
+
+              team,              decoration: BoxDecoration(
+
+              textAlign: TextAlign.center,                color: accent.withOpacity(0.1),
+
+              style: TextStyle(                borderRadius: BorderRadius.circular(8),
+
+                color: Colors.grey.shade600,              ),
+
+                fontSize: position == 1 ? 11 : 10,              child: Icon(
+
+              ),                Icons.arrow_forward_ios,
+
+              maxLines: 1,                size: 16,
+
+              overflow: TextOverflow.ellipsis,                color: accent,
+
+            ),              ),
+
+          ),            ),
+
+        ],          ],
+
+        const SizedBox(height: 12),        ),
+
+        // Podium stand      ),
+
+        Container(    );
+
+          height: height,  }
+
+          decoration: BoxDecoration(
+
+            gradient: LinearGradient(  void _openList(
+
+              colors: [      BuildContext context, String title, List<Map<String, dynamic>> list) {
+
+                medalColor.withOpacity(0.3),    final sanitized = list.take(100).toList();
+
+                medalColor.withOpacity(0.15),
+
+              ],    Navigator.push(
+
+              begin: Alignment.topCenter,      context,
+
+              end: Alignment.bottomCenter,      MaterialPageRoute(
+
+            ),        builder: (_) => PlayerListScreen(
+
+            borderRadius: const BorderRadius.vertical(          title: title,
+
+              top: Radius.circular(12),          players: sanitized,
+
+            ),          accentColor: _accent,
+
+            border: Border.all(        ),
+
+              color: medalColor.withOpacity(0.3),      ),
+
+              width: 2,    );
+
+            ),  }
+
+          ),}
+
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                _getStatIcon(),
+                color: medalColor,
+                size: position == 1 ? 28 : 24,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                style: TextStyle(
+                  color: Colors.grey.shade800,
+                  fontWeight: FontWeight.w900,
+                  fontSize: position == 1 ? 24 : 20,
+                ),
+              ),
+              Text(
+                _getStatLabel(),
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: position == 1 ? 11 : 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      color: Colors.grey.shade100,
+      child: Icon(
+        Icons.person,
+        size: 40,
+        color: Colors.grey.shade400,
+      ),
+    );
+  }
+
+  Widget _buildPlayerCard(Map<String, dynamic> player, int index) {
+    final name = player['name']?.toString() ?? 'Unknown';
+    final team = player['team']?.toString() ?? '';
+    final value = player['value']?.toString() ?? '0';
+    final image = player['image']?.toString() ?? '';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _accent.withOpacity(0.2),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _accent.withOpacity(0.08),
+            blurRadius: 8,
+            spreadRadius: 1,
+            offset: const Offset(0, 3),
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Rank
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: _accent.withOpacity(0.1),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: _accent.withOpacity(0.3),
+                width: 1.5,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${index + 1}',
+              style: TextStyle(
+                color: _accent,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          // Player image
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.grey.shade200,
+                width: 2,
+              ),
+            ),
+            child: ClipOval(
+              child: image.isNotEmpty
+                  ? NetworkOrAssetImage(
+                      assetPath: image,
+                      fit: BoxFit.cover,
+                      placeholder: _buildSmallPlaceholder(),
+                    )
+                  : _buildSmallPlaceholder(),
+            ),
+          ),
+          const SizedBox(width: 14),
+          // Player info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    color: Colors.grey.shade800,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                if (team.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    team,
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Value
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: _accent.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: _accent.withOpacity(0.25),
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _getStatIcon(),
+                  color: _accent,
+                  size: 16,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: _accent,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSmallPlaceholder() {
+    return Container(
+      color: Colors.grey.shade100,
+      child: Icon(
+        Icons.person,
+        size: 24,
+        color: Colors.grey.shade400,
+      ),
+    );
+  }
+}
+
+/// Main Player Stats screen - redesigned with better data handling
+class PlayerStatsDetailScreen extends StatelessWidget {
+  final Map<String, dynamic> seasonDetails;
+  final String? tournamentName;
+  final Color? accentColor;
+
+  const PlayerStatsDetailScreen({
+    super.key,
+    required this.seasonDetails,
+    this.tournamentName,
+    this.accentColor,
+  });
+
+  Color get _accent => accentColor ?? const Color(0xFFCED8FF);
+
+  List<Map<String, dynamic>> _getList(String key, {List<String>? aliases}) {
+    aliases ??= [];
+    for (final k in [key, ...aliases]) {
+      final raw = seasonDetails[k];
+      if (raw is List) {
+        return List<Map<String, dynamic>>.from(raw.map((item) {
+          if (item is String) {
+            return {'name': item, 'team': '', 'image': '', 'value': ''};
+          }
+          return Map<String, dynamic>.from(item as Map);
+        }));
+      }
+    }
+    return [];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final goals = _getList('goals', aliases: ['topScorers', 'scorers']);
+    final assists = _getList('assists', aliases: ['topAssists', 'assisters']);
+    final cleanSheets = _getList('cleanSheets',
+        aliases: ['clean_sheets', 'clean sheets', 'cs']);
+    final potm =
+        _getList('potm', aliases: ['playerOfTournament', 'mvp', 'poty']);
+
+    final stats = [
+      {
+        'title': 'Top Scorers',
+        'subtitle': '${goals.length} players',
+        'icon': Icons.sports_soccer,
+        'emoji': '⚽',
+        'color': Colors.redAccent,
+        'data': goals,
+        'type': 'goals',
+      },
+      {
+        'title': 'Top Assisters',
+        'subtitle': '${assists.length} players',
+        'icon': Icons.electric_bolt,
+        'emoji': '🎯',
+        'color': Colors.blueAccent,
+        'data': assists,
+        'type': 'assists',
+      },
+      {
+        'title': 'Clean Sheets',
+        'subtitle': '${cleanSheets.length} goalkeepers',
+        'icon': Icons.shield,
+        'emoji': '🧤',
+        'color': Colors.greenAccent,
+        'data': cleanSheets,
+        'type': 'cleansheets',
+      },
+      {
+        'title': 'Player of the Tournament',
+        'subtitle': '${potm.length} award${potm.length != 1 ? 's' : ''}',
+        'icon': Icons.emoji_events,
+        'emoji': '🏅',
+        'color': Colors.amberAccent,
+        'data': potm,
+        'type': 'potm',
+      },
+    ];
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: _accent,
+        elevation: 0,
+        centerTitle: true,
+        foregroundColor: Colors.white,
+        title: const Text(
+          "Player Statistics",
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFFF5F7FA),
+              Colors.white,
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.3],
+          ),
+        ),
+        child: ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          itemCount: stats.length,
+          itemBuilder: (context, index) {
+            final stat = stats[index];
+            return _buildStatCard(
+              context,
+              title: stat['title'] as String,
+              subtitle: stat['subtitle'] as String,
+              icon: stat['icon'] as IconData,
+              emoji: stat['emoji'] as String,
+              color: stat['color'] as Color,
+              data: stat['data'] as List<Map<String, dynamic>>,
+              statType: stat['type'] as String,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatCard(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required String emoji,
+    required Color color,
+    required List<Map<String, dynamic>> data,
+    required String statType,
+  }) {
+    final hasData = data.isNotEmpty;
+    final topPlayer = hasData ? data.first : null;
+    final topPlayerName = topPlayer?['name']?.toString() ?? 'N/A';
+    final topPlayerValue = topPlayer?['value']?.toString() ?? '0';
+    final topPlayerImage = topPlayer?['image']?.toString() ?? '';
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PlayerListScreen(
+              title: title,
+              players: data,
+              accentColor: _accent,
+              statType: statType,
+            ),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: color.withOpacity(0.3),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.15),
+              blurRadius: 12,
+              spreadRadius: 1,
+              offset: const Offset(0, 4),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            // Header section
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    color.withOpacity(0.08),
+                    color.withOpacity(0.03),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+              ),
+              child: Row(
+                children: [
+                  // Icon container
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          color.withOpacity(0.2),
+                          color.withOpacity(0.1),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: color.withOpacity(0.3),
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withOpacity(0.2),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(emoji, style: const TextStyle(fontSize: 30)),
+                  ),
+                  const SizedBox(width: 16),
+                  // Title and subtitle
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title.toUpperCase(),
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            letterSpacing: 0.8,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Arrow
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: color.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 18,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Leader section
+            if (hasData)
+              Container(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    // Leader badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFD700).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: const Color(0xFFFFD700),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: const [
+                          Icon(
+                            Icons.emoji_events,
+                            color: Color(0xFFFFD700),
+                            size: 14,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'LEADER',
+                            style: TextStyle(
+                              color: Color(0xFFFFD700),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Player image
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: color.withOpacity(0.3),
+                          width: 2,
+                        ),
+                      ),
+                      child: ClipOval(
+                        child: topPlayerImage.isNotEmpty
+                            ? NetworkOrAssetImage(
+                                assetPath: topPlayerImage,
+                                fit: BoxFit.cover,
+                                placeholder: _buildTinyPlaceholder(),
+                              )
+                            : _buildTinyPlaceholder(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Player name
+                    Expanded(
+                      child: Text(
+                        topPlayerName,
+                        style: TextStyle(
+                          color: Colors.grey.shade800,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Value
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icon,
+                            color: color,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            topPlayerValue,
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: Colors.grey.shade400,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'No data available yet',
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 13,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTinyPlaceholder() {
+    return Container(
+      color: Colors.grey.shade100,
+      child: Icon(
+        Icons.person,
+        size: 20,
+        color: Colors.grey.shade400,
+      ),
+    );
+  }
+}

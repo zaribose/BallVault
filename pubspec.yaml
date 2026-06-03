@@ -1,0 +1,294 @@
+name: football_app
+description: A new Flutter project.
+
+publish_to: 'none' 
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.19.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.2
+  font_awesome_flutter: ^10.10.0
+
+  # ✅ Firebase dependencies
+  firebase_core: ^3.6.0          # Required for all Firebase services
+  firebase_analytics: ^11.3.2    # Optional (you can track app usage)
+  
+  # ✅ Clean Architecture dependencies
+  equatable: ^2.0.7
+  get_it: ^7.6.0                 # Dependency injection
+  flutter_bloc: ^8.1.3           # State management
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # logos
+    - assets/premier.png
+    - assets/laliga.png
+    - assets/seriea.png
+    - assets/bundesliga.png
+    - assets/ligue1.png
+    - assets/championsleague.png
+    - assets/europaleague.png
+    - assets/conferenceleague.png
+    - assets/worldcup.png
+    - assets/euro.png
+    - assets/copa.png
+    - assets/afcon.png
+    - assets/asiancup.png
+
+    # Trophies
+    - assets/asiancuptrophy.jpg
+    - assets/premierleaguetrophy.jpg
+    - assets/laligatrophy.jpg
+    - assets/serieatrophy.jpg
+    - assets/bundesligatrophy.webp
+    - assets/ligue1trophy.webp
+    - assets/championsleaguetrophy.jpg
+    - assets/fifatrophyjpg.jpg
+    - assets/eurotrophy.jpg
+    - assets/afcontrophy.jpg
+    - assets/europaleaguetrophy.webp
+    - assets/conferenceleaguetrophy.webp
+    - assets/copatrophy.webp
+    - assets/hardrockstadium.jpg
+    - assets/al_bayt_stadium.webp
+    - assets/stade_de_france.jpg
+    - assets/olympiastadion_berlin.webp
+
+
+
+    # Team logos
+    - assets/realmadrid.png
+    - assets/mancity.png
+    - assets/psg.png
+    - assets/bayernmunich.png
+    - assets/chelsea.png
+    - assets/barcelona.png
+    - assets/juventus.png
+    - assets/liverpool.png
+    - assets/argentina.png
+    - assets/france.png
+    - assets/italy.png
+    - assets/spain.png
+    - assets/portugal.png
+    - assets/brazil.png
+    - assets/senegal.png
+    - assets/ivorycoast.png
+    - assets/australia.png
+    - assets/lille.png
+    - assets/olympiacos.png
+    - assets/westham.png
+    - assets/tottenham.png
+    - assets/algeria.png
+    - assets/roma.png
+    - assets/qatar.png
+    - assets/villarreal.png
+    - assets/sevilla.png
+    - assets/atletico.png
+    - assets/germany.png
+    - assets/intermilan.png
+    - assets/acmilan.png
+    - assets/atlanta.png
+    - assets/napoli.png
+    - assets/bayerleverkusen.png
+    - assets/frankfurt.png
+
+    # Stadiums
+    - assets/stadium_estadio_da_luz.jpg
+    - assets/anfield_stadium.jpg
+    - assets/estadio_do_dragao.jpg
+    - assets/etihad_stadium.jpg
+    - assets/parc_des_princes.jpg
+    - assets/Allianz_arena.jpg
+    - assets/luzhniki_stadium.jpg
+    - assets/lusail_stadium.jpg
+    - assets/maracana_stadium.jpg
+    - assets/wembley_stadium.jpg
+    - assets/Ataturk_Olympic_Stadium.jpg
+    - assets/bernabeu_stadium.jpg
+    - assets/wanda_stadium.jpg
+    - assets/campnou_stadium.jpg
+    - assets/allianz_stadium.webp
+    - assets/sansiro_stadium.jpg
+    - assets/maradona_stadium.jpg
+    - assets/bayarena_stadium.jpg
+    - assets/stade_mauroy.jpg
+    - assets/rhein_energie_stadion.jpg
+    - assets/gdansk_stadium.jpg
+    - assets/deutsche_bank_park.jpg
+    - assets/gewiss_stadium.jpg
+    - assets/tottenham_stadium.jpg
+    - assets/zayed_stadium.jpg
+    - assets/stad_aus.jpg
+    - assets/fortuna_arena.jpg
+    - assets/agia_sophia_stadium.jpg
+    - assets/arena_kombetare.jpg
+    - assets/WrocławStadium.jpg
+  
+
+    # Match balls
+    - assets/ball_uefa_2020.jpg
+    - assets/ball_uefa_2021.jpg
+    - assets/ball_uefa_2022.jpg
+    - assets/ball_uefa_2023.jpg
+    - assets/ball_uefa_2024.jpg
+    - assets/ball_uefa_2025.jpg
+    - assets/ball_premier_2020.jpg
+    - assets/ball_premier_2020.png
+    - assets/ball_worldcup_2014.jpg
+    - assets/ball_worldcup_2018.jpg
+    - assets/ball_worldcup_2022.jpg
+    - assets/ball_bundesliga_2023.jpg
+    - assets/ball_bundesliga_2025.jpg
+    - assets/ball_ligue1_2020.jpg
+    - assets/ball_ligue1_2021.jpg
+    - assets/ball_ligue1_2022.jpg
+    - assets/ball_ligue1_2023.jpg
+    - assets/ball_ligue1_2024.jpg
+    - assets/ball_ligue1_2025.jpg
+    - assets/ball_conference_2022.jpg
+    - assets/ball_conference_2023.jpg
+    - assets/ball_conference_2024.jpg
+    - assets/ball_conference_2025.jpg
+
+
+
+    
+    # Celebrations & event photos
+    - assets/anfield_celebration_2020.jpg
+    - assets/chelsea_celebration_2021.jpg
+    - assets/psg2025celebration.jpg
+
+    # bundesliga 
+    - assets/bayern_celebration_2020.jpg
+    - assets/bayern_celebration_2021.webp
+    - assets/bayern_celebration_2023.jpg
+    - assets/bayer_celebration_2024.jpg
+    - assets/bayern_celebration_2025.jpg
+
+    # champions league
+    - assets/bayern2020celebration.jpg
+    - assets/chelsea_celebration_2021.webp
+    - assets/realmadrid_celebration_2022.jpg
+    - assets/mancity_celebration_2023.jpg
+    - assets/realmadrid_celebration_2024.jpg
+    - assets/psg2025celebration.jpg
+
+    # europa league 
+    - assets/sevilla_celebration_2020.jpg
+    - assets/villarreal_celebration_2021.jpg #jiff
+    - assets/frankfurt_celebration_2022.jpg
+    - assets/sevilla_celebration_2023.webp
+    - assets/atlanta_celebration_2024.jpg
+    - assets/tottenham_celebration_2025.jpg
+
+    # conference league
+    - assets/roma_celebration_2022.webp
+    - assets/westham_celebration_2023.jpg
+    - assets/olympiacos_celebration_2024.jpg #jiff
+    - assets/chelsea_celebration_2025.jpg #jpeg
+
+    # laliga 
+    - assets/bernabeu_celebration_2020.jpg
+    - assets/wanda_celebration_2021.webp
+    - assets/bernabeu_celebration_2022.webp
+    - assets/campnou_celebration_2023.jpg
+    - assets/bernabeu_celebration_2024.jpg
+    - assets/campnou_celebration_2025.webp
+
+    # premier league
+    - assets/etihad_celebration_2021.jpeg
+    - assets/etihad_celebration_2022.jpg
+    - assets/etihad_celebration_2023.webp
+    - assets/etihad_celebration_2024.jpg
+    - assets/anfield_celebration_2025.jpg
+
+    # asia cup 
+    - assets/australia_2015.jpg
+    - assets/qatar_2019.jpg
+    - assets/qatar_2023.webp
+    - assets/ball_asiancup_2015.jpg
+    - assets/ball_asiancup_2019.jpg
+    - assets/ball_asiancup_2023.jpg
+
+    # Year-specific photos / archives
+    - assets/argentina_2022.jpg
+    - assets/france_2018.jpg
+    - assets/germany_2014.jpg
+
+    #players
+    - assets/players/messi.jpg
+    - assets/players/griezmann.jpg
+    - assets/players/alvarez.jpg
+    - assets/players/mbappe.jpg
+    - assets/players/ramos.jpg
+    - assets/players/martinez_emi.jpg
+    - assets/players/giroud.jpg
+    - assets/players/perisic.jpg
+    - assets/players/bounou.jpg
+    - assets/players/kane.jpg
+    - assets/players/bruno.jpg
+    - assets/players/lloris.jpg
+    - assets/players/livakovic.jpg
+
+    #euro and Copa America
+    - assets/brazil_2019.jpg
+    - assets/argentina_2021.jpg
+    - assets/argentina_2024.jpg
+
+    - assets/ball_copa_2019.jpg
+    - assets/ball_copa_2021.jpg
+    - assets/ball_copa_2024.webp
+
+    - assets/portugal_2016.jpg
+    - assets/italy_2020.jpg
+    - assets/spain_2024.webp
+
+    - assets/ball_euro_2016.jpg
+    - assets/ball_euro_2020.jpg
+    - assets/ball_euro_2024.jpg
+  
+    #afcon
+    - assets/algeria_2019.webp
+    - assets/senegal_2021.jpg
+    - assets/ivorycoast_2023.jpg
+    - assets/ball_afcon_2019.webp
+    - assets/ball_afcon_2021.webp
+    - assets/ball_afcon_2023.webp
+
+    
+    
+
+    # Misc / UI
+    - assets/vault_door.png
+    - assets/ballvaultlogo.png
+    - assets/football.jpg
+
+# ✅ App icon configuration
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/ballvaultlogo.png"
+
+# ✅ Splash screen configuration
+flutter_native_splash:
+  color: "#0d0d0d"  # Dark background (premium look)
+  image: assets/ballvaultlogo.png
+
+  android_12:
+    image: assets/ballvaultlogo.png
+    icon_background_color: "#1a1a1a"

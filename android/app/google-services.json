@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "306433632651",
+    "project_id": "ballvault",
+    "storage_bucket": "ballvault.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:306433632651:android:8b9a124bdbe762f59f678e",
+        "android_client_info": {
+          "package_name": "com.example.football_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqjQXmcZkeo2ECMJ6sL6Jm0Oc1HI5aeeA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
